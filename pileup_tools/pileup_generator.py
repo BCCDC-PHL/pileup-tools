@@ -1,32 +1,32 @@
 #!/usr/bin/env python3
-import argparse
 import pysam
+import argparse
 
 class PileupGenerator:
     """
     A class to generate pileup statistics from a BAM file and write them to a TSV file.
     """
     
-    def __init__(self, bamfile_path, output_path, window_size=10, min_base_quality=0, min_mapping_quality=0):
+    def __init__(self, window_size=10, min_base_quality=0, min_mapping_quality=0):
         """
         Initialize the PileupGenerator with parameters.
         
         Args:
-            bamfile_path (str): Path to the BAM file
-            output_path (str): Path to output TSV file
             window_size (int): Size of sliding window
             min_base_quality (int): Minimum base quality to consider (default: 0)
             min_mapping_quality (int): Minimum mapping quality to consider (default: 0)
         """
-        self.bamfile_path = bamfile_path
-        self.output_path = output_path
         self.window_size = window_size
         self.min_base_quality = min_base_quality
         self.min_mapping_quality = min_mapping_quality
     
-    def generate(self):
+    def generate(self, bamfile_path, output_path):
         """
         Generate pileup statistics and write to the output file.
+        
+        Args:
+            bamfile_path (str): Path to the BAM file
+            output_path (str): Path to output TSV file
         
         Returns:
             list: List of dictionaries containing pileup data for each position.
@@ -34,7 +34,7 @@ class PileupGenerator:
         # Prepare a list to collect data for DataFrame and plotting
         pileup_data = []
         
-        with pysam.AlignmentFile(self.bamfile_path, "rb") as bamfile, open(self.output_path, 'w') as outfile:
+        with pysam.AlignmentFile(bamfile_path, "rb") as bamfile, open(output_path, 'w') as outfile:
             outfile.write("\t".join(["contig", "position", "depth", "A", "C", "G", "T",  "del", "N", 'base', 'max_freq', 'window']) + '\n')
             
             # Iterate through each reference sequence in the BAM file
@@ -99,27 +99,3 @@ class PileupGenerator:
         
         return pileup_data
 
-
-def parse_args():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('-i', '--input', required=True, help='BAM file of reads aligned to reference')
-    parser.add_argument('-b', '--min-base-qual', type=int, default=0, help='Minimum base quality to include base in pileup. Default: 0')
-    parser.add_argument('-m', '--min-map-qual', type=int, default=0, help='Minimum mapping quality to include a read in pileup. Default: 0')
-    parser.add_argument('-w', '--window-size', type=int, default=10, help='Number of bases to display in the sliding window column. Default: 10')
-    parser.add_argument('-o', '--output', required=True, help='Output path of pileup in TSV format')
- 
-    return parser.parse_args()
-
-def main():
-    args = parse_args()
-    generator = PileupGenerator(
-        args.input, 
-        args.output, 
-        args.window_size, 
-        args.min_base_qual, 
-        args.min_map_qual
-    )
-    generator.generate()
-
-if __name__ == '__main__':
-    main()
