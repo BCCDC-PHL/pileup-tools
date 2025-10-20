@@ -1,0 +1,30 @@
+{% set name = "pileup-tools" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  # This tells conda-build to use the code in the current directory
+  path: .
+
+build:
+  # This package is pure python, so it's "noarch" (works on any OS)
+  noarch: python
+  # This is the command to install the package inside the conda build environment
+  script: "{{ PYTHON }} -m pip install . -vv"
+  # This exposes your script to the command line
+  entry_points:
+    - pileup-tools = pileup_tools.__main__:main
+
+requirements:
+  host:
+    # Dependencies needed to BUILD the package
+    - python >=3.6
+    - pip
+    - setuptools
+  run:
+    # Dependencies needed to RUN the package
+    - python >=3.6
+    - pysam  >=0.20.0
