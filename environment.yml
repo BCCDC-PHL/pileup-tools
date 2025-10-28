@@ -1,0 +1,7 @@
+name: pileup-tools
+channels:
+  - jpalmer
+  - bioconda
+  - conda-forge
+dependencies: 
+  - pileup-tools=0.1.1
