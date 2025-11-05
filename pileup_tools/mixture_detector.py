@@ -73,34 +73,48 @@ class MixtureDetector:
         primary_ha_data = primary_df.loc[primary_df['Segment'] == 'HA'].to_dict('records')
         primary_na_data = primary_df.loc[primary_df['Segment'] == 'NA'].to_dict('records')
 
+        if len(primary_ha_data) == 1:
+            primary_ha_reads = primary_ha_data[0]['Reads']
+            primary_ha_subtype = primary_ha_data[0]['Record'].rsplit("_")[-1]
+            
+            secondary_max_idx = secondary_df.groupby('Segment')['Reads'].idxmax()
+        
+            secondary_ha_data = secondary_df.loc[secondary_max_idx].loc[secondary_df['Segment']=='HA']
+            secondary_ha_data = secondary_ha_data.squeeze().to_dict() if not secondary_ha_data.empty else {}
 
-        if len(primary_ha_data) != 1:
-            raise ValueError("Primary HA data is missing or multiple records found.")
-        if len(primary_na_data) != 1:
-            raise ValueError("Primary NA data is missing or multiple records found.")
+            secondary_ha_subtype = secondary_ha_data.get('Record', '').rsplit("_")[-1]
 
-        primary_ha_reads = primary_ha_data[0]['Reads']
-        primary_ha_subtype = primary_ha_data[0]['Record'].rsplit("_")[-1]
+            ha_read_ratio = round(secondary_ha_data.get('Reads', 0) / primary_ha_reads, 2) if primary_ha_reads > 0 else 0
+        else:
+            logging.warning("Primary HA data is missing or multiple records found.")    
+            primary_ha_reads = 0
+            primary_ha_subtype = ''
+            secondary_ha_data = {}
+            secondary_ha_subtype = ''
+            ha_read_ratio = 0
 
-        primary_na_reads = primary_na_data[0]['Reads']
-        primary_na_subtype = primary_na_data[0]['Record'].rsplit("_")[-1]
 
-        secondary_max_idx = secondary_df.groupby('Segment')['Reads'].idxmax()
+        if len(primary_na_data) == 1:
 
-        secondary_ha_data = secondary_df.loc[secondary_max_idx].loc[secondary_df['Segment']=='HA']
-        secondary_ha_data = secondary_ha_data.squeeze().to_dict() if not secondary_ha_data.empty else {}
+            primary_na_reads = primary_na_data[0]['Reads']
+            primary_na_subtype = primary_na_data[0]['Record'].rsplit("_")[-1]
 
-        secondary_na_data = secondary_df.loc[secondary_max_idx].loc[secondary_df['Segment']=='NA']
-        secondary_na_data = secondary_na_data.squeeze().to_dict() if not secondary_na_data.empty else {}
+            secondary_max_idx = secondary_df.groupby('Segment')['Reads'].idxmax()
 
-        if primary_ha_reads == 0 or primary_na_reads == 0:
-            raise ValueError("Primary HA or NA reads are zero, cannot compute ratios.")
+            secondary_na_data = secondary_df.loc[secondary_max_idx].loc[secondary_df['Segment']=='NA']
+            secondary_na_data = secondary_na_data.squeeze().to_dict() if not secondary_na_data.empty else {}
 
-        secondary_ha_subtype = secondary_ha_data.get('Record', '').rsplit("_")[-1]
-        secondary_na_subtype = secondary_na_data.get('Record', '').rsplit("_")[-1]
+            secondary_na_subtype = secondary_na_data.get('Record', '').rsplit("_")[-1]
 
-        ha_read_ratio = round(secondary_ha_data.get('Reads', 0) / primary_ha_reads, 2)
-        na_read_ratio = round(secondary_na_data.get('Reads', 0) / primary_na_reads, 2)
+            na_read_ratio = round(secondary_na_data.get('Reads', 0) / primary_na_reads, 2) if primary_na_reads > 0 else 0
+
+        else:
+            logging.warning("Primary NA data is missing or multiple records found.")    
+            primary_na_reads = 0
+            primary_na_subtype = ''
+            secondary_na_data = {}
+            secondary_na_subtype = ''
+            na_read_ratio = 0
 
         # if ha_read_ratio < self.MIXTURE_THRESHOLD_1:
         #     ha_mixture = 0
@@ -119,7 +133,10 @@ class MixtureDetector:
         ha_mixture = 1 if ha_read_ratio >= self.MIXTURE_THRESHOLD else 0
         na_mixture = 1 if na_read_ratio >= self.MIXTURE_THRESHOLD else 0
 
-
+        if primary_ha_subtype == '':
+            ha_mixture = -1
+        if primary_na_subtype == '':
+            na_mixture = -1
 
         row_data = [
             primary_df.iloc[0]['Sample'],
