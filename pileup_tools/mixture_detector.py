@@ -65,6 +65,9 @@ class MixtureDetector:
         primary_df = df.loc[df['Phase'] == '4']
         secondary_df = df.loc[df['Phase'] == '5']
 
+        secondary_max_idx = secondary_df.groupby('Segment')['Reads'].idxmax()  
+        secondary_df = secondary_df.loc[secondary_max_idx] 
+
         if primary_df.empty:
             raise ValueError("Primary phase (4) data is missing.")
 
@@ -76,10 +79,8 @@ class MixtureDetector:
         if len(primary_ha_data) == 1:
             primary_ha_reads = primary_ha_data[0]['Reads']
             primary_ha_subtype = primary_ha_data[0]['Record'].rsplit("_")[-1]
-            
-            secondary_max_idx = secondary_df.groupby('Segment')['Reads'].idxmax()
-        
-            secondary_ha_data = secondary_df.loc[secondary_max_idx].loc[secondary_df['Segment']=='HA']
+                    
+            secondary_ha_data = secondary_df.loc[secondary_df['Segment']=='HA']
             secondary_ha_data = secondary_ha_data.squeeze().to_dict() if not secondary_ha_data.empty else {}
 
             secondary_ha_subtype = secondary_ha_data.get('Record', '').rsplit("_")[-1]
@@ -99,9 +100,7 @@ class MixtureDetector:
             primary_na_reads = primary_na_data[0]['Reads']
             primary_na_subtype = primary_na_data[0]['Record'].rsplit("_")[-1]
 
-            secondary_max_idx = secondary_df.groupby('Segment')['Reads'].idxmax()
-
-            secondary_na_data = secondary_df.loc[secondary_max_idx].loc[secondary_df['Segment']=='NA']
+            secondary_na_data = secondary_df.loc[secondary_df['Segment']=='NA']
             secondary_na_data = secondary_na_data.squeeze().to_dict() if not secondary_na_data.empty else {}
 
             secondary_na_subtype = secondary_na_data.get('Record', '').rsplit("_")[-1]
