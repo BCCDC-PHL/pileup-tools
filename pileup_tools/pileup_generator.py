@@ -117,6 +117,8 @@ class PileupGenerator:
             list: List of dictionaries containing pileup data for each position.
         """
         # Get list of references from BAM file
+        # Note: Each worker process opens its own file handle, which is required
+        # since file handles cannot be shared across processes
         with pysam.AlignmentFile(bamfile_path, "rb") as bamfile:
             references = list(bamfile.references)
         
@@ -131,6 +133,7 @@ class PileupGenerator:
         ]
         
         # Process references in parallel
+        # Note: Pool.map preserves the order of results matching the input order
         num_workers = min(self.num_processes, len(references))
         with Pool(processes=num_workers) as pool:
             results = pool.map(_process_reference, process_args)
