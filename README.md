@@ -54,6 +54,7 @@ Options:
 - `-b, --min-base-qual`: Minimum base quality to include base in pileup (default: 0)
 - `-m, --min-map-qual`: Minimum mapping quality to include a read in pileup (default: 0)
 - `-w, --window-size`: Number of bases to display in the sliding window column (default: 10)
+- `-p, --num-processes`: Number of parallel processes to use for processing multiple contigs (default: number of CPU cores)
 - `-o, --output`: Output path of pileup in TSV format (required)
 
 The output TSV contains columns: contig, position, depth, A, C, G, T, del, N, base, max_freq, window.

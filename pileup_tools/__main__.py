@@ -12,6 +12,7 @@ def parse_args():
     pileup_parser.add_argument('-b', '--min-base-qual', type=int, default=0, help='Minimum base quality to include base in pileup. Default: 0')
     pileup_parser.add_argument('-m', '--min-map-qual', type=int, default=0, help='Minimum mapping quality to include a read in pileup. Default: 0')
     pileup_parser.add_argument('-w', '--window-size', type=int, default=10, help='Number of bases to display in the sliding window column. Default: 10')
+    pileup_parser.add_argument('-p', '--num-processes', type=int, default=None, help='Number of parallel processes to use. Default: number of CPU cores')
     pileup_parser.add_argument('-o', '--output', required=True, help='Output path of pileup in TSV format')
     
     # Subparser for MixtureDetector
@@ -30,7 +31,8 @@ def main():
         generator = PileupGenerator(
             window_size=args.window_size, 
             min_base_quality=args.min_base_qual, 
-            min_mapping_quality=args.min_map_qual
+            min_mapping_quality=args.min_map_qual,
+            num_processes=args.num_processes
         )
         generator.generate(args.input, args.output)
     elif args.tool == 'mixture':
