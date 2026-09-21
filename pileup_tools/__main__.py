@@ -17,6 +17,7 @@ def parse_args():
     # Subparser for MixtureDetector
     mixture_parser = subparsers.add_parser('mixture', help='Detect mixtures from read count data')
     mixture_parser.add_argument('-i', '--input', required=True, help='Input read counts TSV file')
+    mixture_parser.add_argument('-s', '--sample-name', required=True, help='Sample name to record in the results')
     mixture_parser.add_argument('-c', '--csv-output', required=True, help='Output path for CSV results')
     mixture_parser.add_argument('-x', '--mixture-output', help='Optional output path for mixture file')
     mixture_parser.add_argument('-j', '--json-output', help='Optional output path for JSON results')
@@ -35,7 +36,7 @@ def main():
         generator.generate(args.input, args.output)
     elif args.tool == 'mixture':
         detector = MixtureDetector(args.threshold)
-        detector.compute_mixtures(args.input, args.csv_output, args.mixture_output, args.json_output)
+        detector.compute_mixtures(args.input, args.csv_output, args.sample_name, args.mixture_output, args.json_output)
 
 if __name__ == '__main__':
     main()
