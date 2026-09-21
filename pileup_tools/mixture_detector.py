@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 #%%
-import os 
-import pandas as pd 
+import pandas as pd
 import argparse
 from glob import glob 
 import logging
@@ -52,8 +51,7 @@ class MixtureDetector:
         """
         self.MIXTURE_THRESHOLD = mixture_threshold
     
-    def _parse_read_counts(self, path):
-        sample_name = os.path.abspath(path).split("/")[-3]
+    def _parse_read_counts(self, path, sample_name):
         df = pd.read_csv(path, sep='\t')
         df.insert(0, 'Sample', sample_name)
         df.insert(1, 'Phase', df['Record'].str.split("-").str[0])
@@ -165,13 +163,11 @@ class MixtureDetector:
 
         return dict(zip(self.COLUMN_NAMES, row_data))
 
-    def compute_mixtures(self, read_counts_path, output_csv_path, output_mixture_path=None, output_json_path=None):
-        sample_name = os.path.abspath(read_counts_path).split("/")[-3]
-        
+    def compute_mixtures(self, read_counts_path, output_csv_path, sample_name, output_mixture_path=None, output_json_path=None):
         message = 'Mixture detection completed successfully.'
-        
+
         try:
-            mixture_data = self._check_mixture(self._parse_read_counts(read_counts_path))
+            mixture_data = self._check_mixture(self._parse_read_counts(read_counts_path, sample_name))
 
         except ValueError as ve:
             message = "ERROR - " + ve.args[0]
@@ -193,11 +189,18 @@ class MixtureDetector:
     def collect_csvs(self, glob_expr, output_path):
         result_files = glob(glob_expr)
 
+        # Callers publish this file unconditionally, so an empty run gets a
+        # header-only CSV rather than an exception from pd.concat([]).
+        if not result_files:
+            logging.warning(f"No mixture CSVs matched {glob_expr}, writing header only")
+            pd.DataFrame(columns=self.COLUMN_NAMES).to_csv(output_path, index=False)
+            return
+
         df_list = []
         for result_file in result_files:
             df = pd.read_csv(result_file)
             df_list.append(df)
-        
+
         final_df = pd.concat(df_list, ignore_index=True)
 
         final_df.to_csv(output_path, index=False)
