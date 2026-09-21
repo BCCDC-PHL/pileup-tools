@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import pysam
 import argparse
+from collections import Counter
 
 class PileupGenerator:
     """
@@ -20,6 +21,56 @@ class PileupGenerator:
         self.min_base_quality = min_base_quality
         self.min_mapping_quality = min_mapping_quality
     
+    def process_region(bamfile_path, reference, start, end, min_base_quality, min_mapping_quality):
+        """Process a specific genomic region"""
+        results = []
+        
+        with pysam.AlignmentFile(bamfile_path, "rb") as bamfile:
+            for plup_column in bamfile.pileup(
+                reference,
+                start=start,
+                end=end,
+                ignore_orphans=False,
+                min_base_quality=min_base_quality,
+                min_mapping_quality=min_mapping_quality
+            ):
+                bases = plup_column.get_query_sequences(mark_matches=False, 
+                                                        mark_ends=False,
+                                                        add_indels=True)
+                counts = Counter(bases)
+                freqs = {base: counts.get(base, 0) for base in ['A', 'T', 'G', 'C', '-', 'N']}
+                
+                depth = sum(freqs.values())
+                top_base = max(freqs, key=lambda x : freqs.get(x))
+                max_freq = round(freqs.get(top_base, 0) / depth, 2) if depth != 0 else 0
+                
+                results.append((
+                    plup_column.reference_pos, 
+                    plup_column.pos + 1,  # 1-based coordinates
+                    depth,
+                    *freqs.values(),
+                    top_base,
+                    max_freq
+                ))
+        
+        return results
+
+    def compute_chunks(bam_path, n_threads):
+        """Compute chunks for parallel processing"""
+
+        bam_file = pysam.AlignmentFile(bam_path, "rb")
+        length = bam_file.lengths[0]
+        chunk_size = length // n_threads
+
+        if length % n_threads != 0:
+            chunk_size += 1 
+            
+        chunks = []
+        for start in range(0, length, chunk_size):
+            end = min(start + chunk_size, length)
+            chunks.append((start, end))
+        return chunks
+
     def generate(self, bamfile_path, output_path):
         """
         Generate pileup statistics and write to the output file.
