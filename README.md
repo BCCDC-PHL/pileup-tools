@@ -121,4 +121,4 @@ This project is licensed under the MIT License.
 
 ## Version
 
-0.1.1
+0.2.0

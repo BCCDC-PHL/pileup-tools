@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pileup-tools"
-version = "0.1.1"
+version = "0.2.0"
 description = "A toolkit for building and plotting pileup outputs given a SAM/BAM sequence alignment."
 authors = [{name = "John Palmer"}, {name = "BCCDC-PHL"}]
 dependencies = []
