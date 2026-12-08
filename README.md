@@ -12,13 +12,16 @@ A toolkit for building and plotting pileup outputs given a SAM/BAM sequence alig
 ### Via pip
 
 ```bash
-pip install pileup-tools
+pip install git+https://github.com/BCCDC-PHL/pileup-tools.git
 ```
 
 ### Via conda
 
+From a checkout of this repository:
+
 ```bash
-conda install -c jpalmer pileup-tools
+conda env create -f environment.yml
+conda activate pileup-tools
 ```
 
 ### From source
