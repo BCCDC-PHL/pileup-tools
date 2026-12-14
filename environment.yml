@@ -1,7 +1,11 @@
 name: pileup-tools
 channels:
-  - jpalmer
-  - bioconda
   - conda-forge
-dependencies: 
-  - pileup-tools=0.1.1
+  - bioconda
+dependencies:
+  - python=3.12
+  - pip
+  - pandas=3.1.2
+  - pysam=0.24.1
+  - pip:
+    - .
